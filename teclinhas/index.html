@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Teclinhas coloridas</title>
+<meta name="description" content="Joguinho de toque para crianças pequenas: números, letras, bichinhos e cores.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffcf33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Teclinhas">
+<link rel="icon" href="pets/dog.jpg">
+<link rel="apple-touch-icon" href="pets/dog.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&display=swap">
+<style>
+:root{color-scheme:light;--ground:#ffcf33;--ink:#2b2140;--gap:clamp(8px,1.6vmin,16px)}
+*{box-sizing:border-box;min-width:0;min-height:0;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ground)}
+html,body,button{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{color:var(--ink);font:900 20px/1 Nunito,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;
+  display:grid;gap:var(--gap);grid-template:"tabs" auto "show" 24% "keys" 1fr/minmax(0,1fr);
+  padding-block:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body.full{grid-template:"tabs" auto "keys" 1fr/minmax(0,1fr)}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+
+nav{grid-area:tabs;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 52px;gap:8px}
+nav #lang{position:relative;z-index:3;background:var(--ink);color:#fff;border:3px solid #fff;font-size:18px}
+nav button{height:56px;border-radius:18px;background:#f0b400;font-size:22px;display:grid;place-items:center}
+nav button[aria-pressed=true]{background:#fff}
+nav .dots{display:grid;grid-template-columns:16px 16px;gap:4px}
+nav .dots i{height:16px;border-radius:50%}
+
+#show{grid-area:show;position:relative;background:#fff;border-radius:28px;container-type:size}
+#text{height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:min(78cqh,80cqw/var(--n,2))}
+#text span{animation:pop .22s ease-out}
+#text::after{content:"";width:.08em;height:.75em;margin-left:.06em;border-radius:1em;background:#cfc8dc}
+#text.no{animation:no .3s}
+#case{position:absolute;right:6px;top:6px;width:48px;height:44px;border-radius:14px;background:#efecf5;font-size:20px}
+
+#keys{grid-area:keys;display:grid;gap:var(--gap);grid-auto-rows:minmax(0,1fr)}
+#keys button{container-type:size;display:grid;place-items:center;border-radius:clamp(16px,3vmin,30px);background:var(--c);color:var(--t,#fff);
+  box-shadow:inset 0 -8px 0 #0000002e;overflow:hidden}
+#keys button.down{box-shadow:inset 0 5px 0 #0000002e;filter:brightness(1.15)}
+#keys b{font-size:min(74cqh,78cqw);line-height:1}
+#keys svg{height:min(60cqh,64px);width:auto;max-width:80%}
+#keys b.w{font-size:min(38cqh,112cqw/9);max-width:90%;line-height:1.1;text-align:center}
+.num{grid-template-columns:repeat(3,minmax(0,1fr))}.num .del{grid-column:span 2}
+.abc{grid-template-columns:repeat(5,minmax(0,1fr))}.abc .del{grid-column:span 4}
+.cores{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+#big{position:fixed;inset:0;width:100%;height:100%;z-index:2;background:var(--c);color:var(--t,#fff);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;container-type:size;overflow:hidden}
+#pic{display:grid;place-items:center;width:min(62cqh,78cqw);aspect-ratio:1;border-radius:12%;background:#fff;animation:pop .3s ease-out}
+#reel{grid-area:keys;display:flex;overflow-x:auto;overscroll-behavior:contain;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x;
+  margin-inline:-16px}
+#reel::-webkit-scrollbar{display:none}
+.page{flex:none;width:100%;padding-inline:16px;scroll-snap-align:start;scroll-snap-stop:always;display:grid;gap:var(--gap);
+  grid-template:repeat(4,minmax(0,1fr))/repeat(2,minmax(0,1fr))}
+.page button{touch-action:pan-x;border-radius:clamp(16px,3vmin,30px);background:var(--c);color:#fff;box-shadow:inset 0 -8px 0 #0000002e;overflow:hidden;
+  display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:4px;padding:8px 8px 15px;container-type:size}
+.page button:active{filter:brightness(1.15)}
+.page img{height:100%;width:100%;object-fit:contain;background:#fff;border-radius:clamp(10px,2.2vmin,22px);pointer-events:none}
+.page b{font-size:min(20cqh,12cqw);line-height:1.15}
+#dots{grid-area:dots;display:flex;gap:8px;justify-content:center;align-items:center;height:10px}
+#dots i{width:10px;height:10px;border-radius:5px;background:#c99500;transition:width .2s}
+#dots i.on{width:26px;background:var(--ink)}
+body.full.pets{grid-template:"tabs" auto "keys" 1fr "dots" auto/minmax(0,1fr)}
+nav .face{height:46px;width:46px;object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
+#pic{overflow:hidden}
+#pic img{width:94%;height:94%;object-fit:contain}
+#name{white-space:nowrap;font-size:min(20cqh,125cqw/var(--l));line-height:1.1}
+
+@media(orientation:landscape){
+  .num{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .abc{grid-template-columns:repeat(9,minmax(0,1fr))}.abc .del{grid-column:auto}
+  .cores{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .page{grid-template:repeat(2,minmax(0,1fr))/repeat(4,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-height:520px){
+  body{grid-template:"tabs show" 84px "keys keys" 1fr/minmax(0,2fr) minmax(0,3fr)}
+  nav button{height:100%}#show{border-radius:18px}
+  #text{font-size:min(78cqh,70cqw/var(--n,2));padding-inline:56px}
+  body.full{grid-template:"tabs" 52px "keys" 1fr/minmax(0,1fr)}
+  body.full.pets{grid-template:"tabs" 52px "keys" 1fr "dots" auto/minmax(0,1fr)}
+}
+@keyframes pop{from{transform:scale(.3)}70%{transform:scale(1.12)}}
+@keyframes no{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Brincadeiras">
+  <button data-tab="num" aria-label="Números">123</button>
+  <button data-tab="abc" aria-label="Letras">ABC</button>
+  <button data-tab="pets" aria-label="Bichinhos"><img class="face" src="pets/dog.jpg" alt="" draggable="false"></button>
+  <button data-tab="cores" aria-label="Cores"><span class="dots"><i style="background:#e5303a"></i><i style="background:#1e6fd9"></i><i style="background:#1f8a4c"></i><i style="background:#7b3fc4"></i></span></button>
+  <button id="lang" aria-label="Trocar idioma para inglês">PT</button>
+</nav>
+<section id="show" aria-label="O que foi digitado"><div id="text"></div><button id="case" aria-label="Trocar entre maiúsculas e minúsculas">Aa</button></section>
+<main id="keys"></main>
+<div id="reel" hidden></div>
+<div id="dots" hidden></div>
+<button id="big" hidden><span id="pic"></span><span id="name"></span></button>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const PAL = ['#e5303a','#1e6fd9','#1f8a4c','#d6286f','#7b3fc4','#d4540a'];
+const MAX = 8; // cabe no visor; passou disso, sai o mais antigo
+
+// [id, português, inglês] - a figura é pets/<id>.jpg e o som é o trecho "<id>" de audio/sfx.mp3
+const PETS = [
+  ['cat','GATO','CAT'],['dog','CACHORRO','DOG'],['duck','PATO','DUCK'],['cow','VACA','COW'],
+  ['frog','SAPO','FROG'],['lion','LEÃO','LION'],['fish','PEIXE','FISH'],['pig','PORCO','PIG'],
+  ['monkey','MACACO','MONKEY'],['rabbit','COELHO','RABBIT'],['bear','URSO','BEAR'],['bee','ABELHA','BEE'],
+  ['horse','CAVALO','HORSE'],['sheep','OVELHA','SHEEP'],['rooster','GALO','ROOSTER'],['chick','PINTINHO','CHICK'],
+  ['elephant','ELEFANTE','ELEPHANT'],['owl','CORUJA','OWL'],['mouse','RATO','MOUSE'],['snake','COBRA','SNAKE'],
+  ['wolf','LOBO','WOLF'],['whale','BALEIA','WHALE'],['penguin','PINGUIM','PENGUIN'],['cricket','GRILO','CRICKET'],
+  ['hen','GALINHA','HEN'],['shark','TUBARÃO','SHARK'],['peacock','PAVÃO','PEACOCK'],['ant','FORMIGA','ANT'],
+  ['spider','ARANHA','SPIDER'],['giraffe','GIRAFA','GIRAFFE'],['zebra','ZEBRA','ZEBRA'],['tiger','TIGRE','TIGER'],
+  ['turtle','TARTARUGA','TURTLE'],['alligator','JACARÉ','ALLIGATOR'],['butterfly','BORBOLETA','BUTTERFLY'],['ladybug','JOANINHA','LADYBUG'],
+  ['parrot','PAPAGAIO','PARROT'],['dolphin','GOLFINHO','DOLPHIN'],['goat','CABRA','GOAT'],['hippo','HIPOPÓTAMO','HIPPO']];
+// [id, português, inglês, cor, cor do texto] - a figura é colors/<id>.jpg
+const W = '#fff', K = '#2b2140';
+const CORES = [
+  ['red','VERMELHO','RED','#e0202b',W],['orange','LARANJA','ORANGE','#ff8a14',K],['yellow','AMARELO','YELLOW','#ffe11a',K],
+  ['gold','DOURADO','GOLD','#d4a017',K],['green','VERDE','GREEN','#1c8f46',W],['lime','VERDE-LIMÃO','LIME GREEN','#b5e61d',K],
+  ['turquoise','TURQUESA','TURQUOISE','#1fc8c0',K],['blue','AZUL','BLUE','#1766d6',W],['sky','AZUL CELESTE','SKY BLUE','#7ecbf5',K],
+  ['navy','AZUL MARINHO','NAVY BLUE','#14285e',W],['purple','ROXO','PURPLE','#7a35c8',W],['violet','VIOLETA','VIOLET','#5a3fd6',W],
+  ['lilac','LILÁS','LILAC','#c8a2e8',K],['pink','ROSA','PINK','#ff8fc0',K],['salmon','SALMÃO','SALMON','#fa8a72',K],
+  ['burgundy','VINHO','BURGUNDY','#7b1230',W],['brown','MARROM','BROWN','#7a4520',W],['beige','BEGE','BEIGE','#e6d3b1',K],
+  ['gray','CINZA','GRAY','#7d818b',W],['black','PRETO','BLACK','#17141c',W],['white','BRANCO','WHITE','#ffffff',K]];
+const ABC = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+const DEL = '<button class="del" data-del aria-label="Apagar" style="--c:#2b2140"><svg viewBox="0 0 64 48" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4h36a5 5 0 0 1 5 5v30a5 5 0 0 1-5 5H20L3 24z"/><path d="m30 16 16 16m0-16L30 32"/></svg></button>';
+// Onde cada fala começa e quanto dura, em segundos, dentro de audio/pt.mp3, en.mp3 e sfx.mp3
+const CLIPS = /*CLIPS*/{}/*END*/;
+
+let mode = 'num', upper = true, en = false, openedAt = 0, openWord = null, closedAt = 0, page = 0, whole = 0;
+const typed = {num:[], abc:[]};
+const word = x => x[en ? 2 : 1];
+const color = ch => PAL[(ch >= '0' && ch <= '9' ? +ch : ch.toUpperCase().charCodeAt(0) - 65) % PAL.length];
+const key = ch => `<button data-ch="${ch}" style="--c:${color(ch)}"><b>${ch}</b></button>`;
+
+// ---------- som (sem ele o jogo funciona igual) ----------
+let ctx, buf = {}, playing = [], waiting = null;
+try {
+  if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: toca mesmo no silencioso
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  for (const n in CLIPS) fetch(`audio/${n}.mp3?v=1`).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+    .then(a => new Promise((ok, no) => { ctx.decodeAudioData(a, ok, no)?.catch?.(() => {}); })).then(b => { buf[n] = b; }).catch(() => {});
+} catch {}
+// Reserva: a voz do próprio aparelho, usada só quando não há gravação.
+// Letras sem acento agudo: com "á" ela diz "A com acento agudo".
+const SPELL = {a:'a',b:'bê',c:'cê',d:'dê',e:'e',f:'efe',g:'gê',h:'agá',i:'i',j:'jota',k:'cá',l:'ele',m:'eme',n:'ene',o:'o',p:'pê',q:'quê',r:'erre',s:'esse',t:'tê',u:'u',v:'vê',w:'dáblio',x:'xis',y:'ípsilon',z:'zê'};
+function device(file, id) {
+  if (file === 'sfx') return;
+  try {
+    const x = [...PETS, ...CORES].find(x => x[0] === id), eng = file === 'en';
+    const u = new SpeechSynthesisUtterance(x ? x[eng ? 2 : 1].toLowerCase() : eng ? id : SPELL[id] || id);
+    u.lang = eng ? 'en-US' : 'pt-BR'; u.rate = .9;
+    const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-') === u.lang);
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+// Toca os trechos em sequência e corta o que estava tocando
+function play(...list) {
+  clearTimeout(whole);
+  if (!ctx) return;
+  if (ctx.state !== 'running') { waiting = list; return; } // o navegador só libera som depois do toque
+  playing.forEach(p => { try { p.stop(); } catch {} });
+  playing = [];
+  try { speechSynthesis.cancel(); } catch {}
+  let t = ctx.currentTime;
+  for (const [file, id] of list) {
+    const c = CLIPS[file]?.[id];
+    if (!c || !buf[file]) { device(file, id); if (file !== 'sfx') t += 1.2; continue; } // o som espera o nome terminar
+    const src = ctx.createBufferSource();
+    src.buffer = buf[file]; src.connect(ctx.destination); src.start(t, c[0], c[1]);
+    playing.push(src); t += c[1] + .1;
+  }
+}
+function unlock() {
+  if (!ctx || ctx.state === 'running') return;
+  ctx.resume().then(() => { const w = waiting; waiting = null; if (w) play(...w); }).catch(() => {});
+}
+const say = id => play([en ? 'en' : 'pt', id]);
+const sayPet = i => play([en ? 'en' : 'pt', PETS[i][0]], ['sfx', PETS[i][0]]);
+
+// ---------- telas ----------
+function keys() {
+  if (mode === 'pets') return;
+  $('keys').className = mode;
+  $('keys').innerHTML =
+    mode === 'num' ? [...'1234567890'].map(key).join('') + DEL :
+    mode === 'abc' ? ABC.map(l => key(upper ? l : l.toLowerCase())).join('') + DEL :
+    CORES.map((c, i) => `<button data-cor="${i}" style="--c:${c[3]};--t:${c[4]}"><b class="w">${word(c)}</b></button>`).join('');
+}
+const PER = 8; // teclas por página
+const petKey = (p, i) => `<button data-pet="${i}" style="--c:${PAL[i % 6]}"><img src="pets/${p[0]}.jpg" alt="" draggable="false"><b></b></button>`;
+const all = PETS.map(petKey);
+for (let i = 0; i < all.length; i += PER) $('reel').innerHTML += `<div class="page">${all.slice(i, i + PER).join('')}</div>`;
+const pages = [...$('reel').children];
+$('dots').innerHTML = pages.map(() => '<i></i>').join('');
+function petWords() { document.querySelectorAll('[data-pet] b').forEach((b, i) => { b.textContent = word(PETS[i]); }); }
+function mark() { [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === page)); }
+$('reel').addEventListener('scroll', () => {
+  const p = Math.round($('reel').scrollLeft / $('reel').clientWidth);
+  if (p !== page) { page = p; mark(); }
+}, {passive:true});
+function step(d) {
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  pages[(page + d + pages.length) % pages.length].scrollIntoView({behavior: calm ? 'auto' : 'smooth', inline:'start', block:'nearest'});
+}
+function fit() { $('text').style.setProperty('--n', Math.max(2, typed[mode].length)); }
+function glyph(ch) {
+  const s = document.createElement('span');
+  s.textContent = ch; s.style.color = color(ch);
+  $('text').append(s);
+}
+function go(m) {
+  clearTimeout(whole);
+  mode = m;
+  document.querySelectorAll('nav [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === m));
+  const typing = m in typed, pets = m === 'pets';
+  document.body.classList.toggle('full', !typing);
+  document.body.classList.toggle('pets', pets);
+  $('show').hidden = !typing;
+  $('case').hidden = m !== 'abc';
+  $('keys').hidden = pets; $('reel').hidden = $('dots').hidden = !pets;
+  keys();
+  if (typing) { $('text').replaceChildren(); typed[m].forEach(glyph); fit(); }
+  if (pets) mark();
+}
+function swap() {
+  en = !en;
+  document.documentElement.lang = en ? 'en' : 'pt-BR';
+  $('lang').textContent = en ? 'EN' : 'PT';
+  $('lang').setAttribute('aria-label', en ? 'Switch language to Portuguese' : 'Trocar idioma para inglês');
+  keys(); petWords();
+  if (!$('big').hidden) { name(); say(openWord[0]); }
+}
+
+// ---------- ações ----------
+// Cada tecla fala na hora. Se ela para 1 segundo com dois números no visor (10 a 99), fala o número inteiro: "doze".
+function sayWhole() {
+  clearTimeout(whole);
+  const n = typed.num.join('');
+  if (mode === 'num' && /^[1-9]\d$/.test(n)) whole = setTimeout(() => say(n), 1000);
+}
+function type(ch) {
+  const t = typed[mode];
+  if (t.length >= MAX) { t.shift(); $('text').firstChild.remove(); }
+  t.push(ch); glyph(ch); fit(); say(ch.toLowerCase()); sayWhole();
+}
+function erase() {
+  if (typed[mode].pop() === undefined) {
+    $('text').classList.remove('no'); void $('text').offsetWidth; $('text').classList.add('no');
+  } else { $('text').lastChild.remove(); fit(); }
+  sayWhole();
+}
+function name() {
+  const w = word(openWord);
+  $('name').textContent = w; $('big').style.setProperty('--l', Math.max(w.length, 5));
+}
+// Mostra a figura grande no centro, com a palavra embaixo
+function show(x, pic, bg, fg) {
+  openWord = x; $('big').style.cssText = `--c:${bg};--t:${fg}`; $('pic').innerHTML = pic; name();
+  $('big').hidden = false; $('big').focus({preventScroll:true}); openedAt = Date.now();
+}
+function openCor(i) { const c = CORES[i]; show(c, `<img src="colors/${c[0]}.jpg" alt="">`, c[3], c[4]); say(c[0]); }
+function openPet(i) { const p = PETS[i]; show(p, `<img src="pets/${p[0]}.jpg" alt="">`, PAL[i % 6], '#fff'); sayPet(i); }
+function close() { if (Date.now() - openedAt > 400) { $('big').hidden = true; closedAt = Date.now(); } } // ignora toque duplo
+function act(b) {
+  const d = b.dataset;
+  if (b.id === 'big') close();
+  else if (b.id === 'lang') swap();
+  else if (d.tab) go(d.tab);
+  else if (b.id === 'case') { upper = !upper; keys(); }
+  else if (d.ch) type(d.ch);
+  else if ('del' in d) erase();
+  else if (d.pet) { if (Date.now() - closedAt > 500) openPet(+d.pet); } // o toque que fecha não abre outro
+  else if (d.cor) openCor(+d.cor);
+}
+
+// No computador, arrastar com o mouse também passa a página
+let drag = null;
+$('reel').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) drag = {x: e.clientX, left: $('reel').scrollLeft, moved: false}; });
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (Math.abs(dx) > 8 && !drag.moved) { drag.moved = true; drag.page = page; $('reel').style.scrollSnapType = 'none'; }
+  if (drag.moved) $('reel').scrollLeft = drag.left - dx;
+});
+addEventListener('pointerup', e => {
+  if (!drag) return;
+  const {moved, page: from, x} = drag, dx = e.clientX - x; drag = null;
+  if (!moved) return;
+  closedAt = Date.now(); // soltar o arraste não conta como toque na tecla
+  const to = Math.min(pages.length - 1, Math.max(0, from + (dx < -50 ? 1 : dx > 50 ? -1 : 0)));
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  $('reel').scrollTo({left: to * $('reel').clientWidth, behavior: calm ? 'auto' : 'smooth'});
+  setTimeout(() => { if (!drag) $('reel').style.scrollSnapType = ''; }, 450);
+});
+
+// Responde assim que o dedo encosta, mesmo se ela arrastar ou apoiar outros dedos.
+// Só a tecla de bichinho espera o toque terminar, para dar para deslizar o painel.
+const held = new Map();
+addEventListener('pointerdown', e => {
+  const b = e.target.closest('button');
+  if (!b || e.button || b.dataset.pet) return;
+  b.classList.add('down'); held.set(e.pointerId, b); act(b);
+});
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
+  held.get(e.pointerId)?.classList.remove('down'); held.delete(e.pointerId); unlock();
+});
+addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b && (b.dataset.pet || e.detail === 0)) act(b); // detail 0 = Enter/Espaço
+  unlock();
+});
+// Teclado físico
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const digit = /^[0-9]$/.test(e.key), letter = /^[a-z]$/i.test(e.key);
+  if (e.key === 'Escape') $('big').hidden = true;
+  else if (digit || letter) {
+    $('big').hidden = true;
+    const m = digit ? 'num' : 'abc';
+    if (mode !== m) go(m);
+    type(digit ? e.key : upper ? e.key.toUpperCase() : e.key.toLowerCase());
+  } else if (e.key === 'Backspace' && mode in typed) { e.preventDefault(); erase(); }
+  else if (mode === 'pets' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); }
+  unlock();
+});
+for (const n of ['contextmenu', 'gesturestart', 'dragstart']) addEventListener(n, e => e.preventDefault());
+
+petWords();
+go('num');
+}
+</script>
+</body>
+</html>
