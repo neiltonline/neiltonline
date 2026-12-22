@@ -34,7 +34,8 @@ nav .dots{display:grid;grid-template-columns:16px 16px;gap:4px}
 nav .dots i{height:16px;border-radius:50%}
 
 #show{grid-area:show;position:relative;background:#fff;border-radius:28px;container-type:size}
-#text{height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:min(78cqh,80cqw/var(--n,2))}
+#text{height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:min(100cqh,(100cqw - 32px)/var(--w,1))}
+body.letters #text{font-size:min(100cqh,(100cqw - 32px)/var(--w,1),max((100cqw - 124px)/var(--w,1),(100cqh - 108px)/.74))}
 #text span{animation:pop .22s ease-out}
 #text::after{content:"";width:.08em;height:.75em;margin-left:.06em;border-radius:1em;background:#cfc8dc}
 #text.no{animation:no .3s}
@@ -44,9 +45,9 @@ nav .dots i{height:16px;border-radius:50%}
 #keys button{container-type:size;display:grid;place-items:center;border-radius:clamp(16px,3vmin,30px);background:var(--c);color:var(--t,#fff);
   box-shadow:inset 0 -8px 0 #0000002e;overflow:hidden}
 #keys button.down{box-shadow:inset 0 5px 0 #0000002e;filter:brightness(1.15)}
-#keys b{font-size:min(74cqh,78cqw);line-height:1}
+#keys b{font-size:min(90cqh,96cqw,84cqw/var(--w));line-height:1;transform:translateY(-4px)}
 #keys svg{height:min(60cqh,64px);width:auto;max-width:80%}
-#keys b.w{font-size:min(38cqh,112cqw/9);max-width:90%;line-height:1.1;text-align:center}
+#keys b.w{font-size:min(36cqh,19cqw,88cqw/var(--w));max-width:94%;line-height:1.1;text-align:center}
 .num{grid-template-columns:repeat(3,minmax(0,1fr))}.num .del{grid-column:span 2}
 .abc{grid-template-columns:repeat(5,minmax(0,1fr))}.abc .del{grid-column:span 4}
 .cores{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -63,7 +64,7 @@ nav .dots i{height:16px;border-radius:50%}
   display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:4px;padding:8px 8px 15px;container-type:size}
 .page button:active{filter:brightness(1.15)}
 .page img{height:100%;width:100%;object-fit:contain;background:#fff;border-radius:clamp(10px,2.2vmin,22px);pointer-events:none}
-.page b{font-size:min(20cqh,12cqw);line-height:1.15}
+.page b{--h:min(22cqh,17cqw);height:calc(var(--h)*1.1);display:grid;place-items:center;white-space:nowrap;font-size:min(var(--h),92cqw/var(--w))}
 #dots{grid-area:dots;display:flex;gap:8px;justify-content:center;align-items:center;height:10px}
 #dots i{width:10px;height:10px;border-radius:5px;background:#c99500;transition:width .2s}
 #dots i.on{width:26px;background:var(--ink)}
@@ -71,7 +72,7 @@ body.full.pets{grid-template:"tabs" auto "keys" 1fr "dots" auto/minmax(0,1fr)}
 nav .face{height:46px;width:46px;object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
 #pic{overflow:hidden}
 #pic img{width:94%;height:94%;object-fit:contain}
-#name{white-space:nowrap;font-size:min(20cqh,125cqw/var(--l));line-height:1.1}
+#name{white-space:nowrap;font-size:min(24cqh,92cqw/var(--w));line-height:1.1}
 
 @media(orientation:landscape){
   .num{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -82,7 +83,6 @@ nav .face{height:46px;width:46px;object-fit:contain;mix-blend-mode:multiply;poin
 @media(orientation:landscape) and (max-height:520px){
   body{grid-template:"tabs show" 84px "keys keys" 1fr/minmax(0,2fr) minmax(0,3fr)}
   nav button{height:100%}#show{border-radius:18px}
-  #text{font-size:min(78cqh,70cqw/var(--n,2));padding-inline:56px}
   body.full{grid-template:"tabs" 52px "keys" 1fr/minmax(0,1fr)}
   body.full.pets{grid-template:"tabs" 52px "keys" 1fr "dots" auto/minmax(0,1fr)}
 }
@@ -109,7 +109,7 @@ nav .face{height:46px;width:46px;object-fit:contain;mix-blend-mode:multiply;poin
 {
 const $ = id => document.getElementById(id);
 const PAL = ['#e5303a','#1e6fd9','#1f8a4c','#d6286f','#7b3fc4','#d4540a'];
-const MAX = 8; // cabe no visor; passou disso, sai o mais antigo
+const MAX = 12; // cabe no visor; passou disso, sai o mais antigo
 
 // [id, português, inglês] - a figura é pets/<id>.jpg e o som é o trecho "<id>" de audio/sfx.mp3
 const PETS = [
@@ -142,7 +142,10 @@ let mode = 'num', upper = true, en = false, openedAt = 0, openWord = null, close
 const typed = {num:[], abc:[]};
 const word = x => x[en ? 2 : 1];
 const color = ch => PAL[(ch >= '0' && ch <= '9' ? +ch : ch.toUpperCase().charCodeAt(0) - 65) % PAL.length];
-const key = ch => `<button data-ch="${ch}" style="--c:${color(ch)}"><b>${ch}</b></button>`;
+// Largura real do texto, em relação ao tamanho da letra: o CSS usa isso para preencher o espaço sem cortar
+const pen = document.createElement('canvas').getContext('2d');
+function wide(t) { pen.font = '900 100px Nunito,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif'; return (pen.measureText(t).width / 100).toFixed(3); }
+const key = ch => `<button data-ch="${ch}" style="--c:${color(ch)};--w:${wide(ch)}"><b>${ch}</b></button>`;
 
 // ---------- som (sem ele o jogo funciona igual) ----------
 let ctx, buf = {}, playing = [], waiting = null;
@@ -197,7 +200,7 @@ function keys() {
   $('keys').innerHTML =
     mode === 'num' ? [...'1234567890'].map(key).join('') + DEL :
     mode === 'abc' ? ABC.map(l => key(upper ? l : l.toLowerCase())).join('') + DEL :
-    CORES.map((c, i) => `<button data-cor="${i}" style="--c:${c[3]};--t:${c[4]}"><b class="w">${word(c)}</b></button>`).join('');
+    CORES.map((c, i) => `<button data-cor="${i}" style="--c:${c[3]};--t:${c[4]};--w:${Math.max(...word(c).split(/ |(?<=-)/).map(wide))}"><b class="w">${word(c)}</b></button>`).join('');
 }
 const PER = 8; // teclas por página
 const petKey = (p, i) => `<button data-pet="${i}" style="--c:${PAL[i % 6]}"><img src="pets/${p[0]}.jpg" alt="" draggable="false"><b></b></button>`;
@@ -205,7 +208,7 @@ const all = PETS.map(petKey);
 for (let i = 0; i < all.length; i += PER) $('reel').innerHTML += `<div class="page">${all.slice(i, i + PER).join('')}</div>`;
 const pages = [...$('reel').children];
 $('dots').innerHTML = pages.map(() => '<i></i>').join('');
-function petWords() { document.querySelectorAll('[data-pet] b').forEach((b, i) => { b.textContent = word(PETS[i]); }); }
+function petWords() { document.querySelectorAll('[data-pet] b').forEach((b, i) => { b.textContent = word(PETS[i]); b.style.setProperty('--w', wide(b.textContent)); }); }
 function mark() { [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === page)); }
 $('reel').addEventListener('scroll', () => {
   const p = Math.round($('reel').scrollLeft / $('reel').clientWidth);
@@ -215,7 +218,7 @@ function step(d) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   pages[(page + d + pages.length) % pages.length].scrollIntoView({behavior: calm ? 'auto' : 'smooth', inline:'start', block:'nearest'});
 }
-function fit() { $('text').style.setProperty('--n', Math.max(2, typed[mode].length)); }
+function fit() { $('text').style.setProperty('--w', typed[mode].reduce((n, ch) => n + +wide(ch), .16)); } // .16 = cursor
 function glyph(ch) {
   const s = document.createElement('span');
   s.textContent = ch; s.style.color = color(ch);
@@ -228,6 +231,7 @@ function go(m) {
   const typing = m in typed, pets = m === 'pets';
   document.body.classList.toggle('full', !typing);
   document.body.classList.toggle('pets', pets);
+  document.body.classList.toggle('letters', m === 'abc');
   $('show').hidden = !typing;
   $('case').hidden = m !== 'abc';
   $('keys').hidden = pets; $('reel').hidden = $('dots').hidden = !pets;
@@ -264,7 +268,7 @@ function erase() {
 }
 function name() {
   const w = word(openWord);
-  $('name').textContent = w; $('big').style.setProperty('--l', Math.max(w.length, 5));
+  $('name').textContent = w; $('big').style.setProperty('--w', wide(w));
 }
 // Mostra a figura grande no centro, com a palavra embaixo
 function show(x, pic, bg, fg) {
@@ -340,6 +344,8 @@ for (const n of ['contextmenu', 'gesturestart', 'dragstart']) addEventListener(n
 
 petWords();
 go('num');
+// Quando a fonte termina de carregar, mede tudo de novo
+document.fonts?.load('900 100px Nunito').then(() => { keys(); petWords(); if (mode in typed) fit(); if (!$('big').hidden) name(); }).catch(() => {});
 }
 </script>
 </body>
