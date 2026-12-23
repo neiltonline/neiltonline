@@ -168,42 +168,52 @@ const key = ch => `<button data-ch="${ch}" style="--c:${color(ch)};--w:${wide(ch
 
 // ---------- som (sem ele o jogo funciona igual) ----------
 let ctx, buf = {}, playing = [], waiting = null, late = null;
-// iPhone/iPad: 'playback' faz o jogo tocar mesmo com o aparelho no mudo. Já a voz do próprio aparelho obedece o mudo
-// e ainda silencia o jogo depois dela, então ali ela nunca é usada.
+// iPhone/iPad: 'playback' faz o jogo tocar mesmo com o aparelho no mudo. A voz do próprio aparelho não obedece isso
+// e deixa o jogo mudo depois dela; por isso, quando ela termina e no toque seguinte, revive() religa o som do jogo.
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-function loud() { if (navigator.audioSession) navigator.audioSession.type = 'playback'; }
+let hushed = false, voice = null;
+// O Safari ignora o pedido se ele for igual ao anterior: precisa passar por 'auto' antes
+function loud() { const a = navigator.audioSession; if (a) { a.type = 'auto'; a.type = 'playback'; } }
+function revive() {
+  try { loud(); } catch {}
+  return ctx.suspend().catch(() => {}).then(() => ctx.resume()).then(flush).catch(() => {});
+}
+function flush() { const w = waiting; waiting = null; if (w) start(w); }
 try {
   loud();
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   for (const n in CLIPS) fetch(`audio/${n}.mp3?v=7`).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
     .then(a => new Promise((ok, no) => { ctx.decodeAudioData(a, ok, no)?.catch?.(() => {}); })).then(b => {
       buf[n] = b;
-      if (late && late.list.every(([f]) => buf[f])) { const l = late; late = null; if (Date.now() - l.at < 3000) play(...l.list); }
+      if (late && late.list.every(([f]) => buf[f])) { const l = late; late = null; if (Date.now() - l.at < 3000) start(l.list); }
     }).catch(() => {});
 } catch {}
 // Reserva: a voz do próprio aparelho, usada só quando não há gravação.
 // Letras sem acento agudo: com "á" ela diz "A com acento agudo".
 const SPELL = {a:'a',b:'bê',c:'cê',d:'dê',e:'e',f:'efe',g:'gê',h:'agá',i:'i',j:'jota',k:'cá',l:'ele',m:'eme',n:'ene',o:'o',p:'pê',q:'quê',r:'erre',s:'esse',t:'tê',u:'u',v:'vê',w:'dáblio',x:'xis',y:'ípsilon',z:'zê'};
 function device(file, id) {
-  if (IOS || file === 'sfx') return;
+  if (file === 'sfx') return;
   try {
     const x = [...PETS, ...CORES].find(x => x[0] === id), eng = file === 'en';
     const u = new SpeechSynthesisUtterance(x ? x[eng ? 2 : 1].toLowerCase() : eng ? id.toLowerCase() : SPELL[id] || id.toLowerCase());
     u.lang = eng ? 'en-US' : 'pt-BR'; u.rate = .9;
     const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-') === u.lang);
     if (v) u.voice = v;
+    if (IOS) { hushed = true; voice = u; u.onend = u.onerror = () => { if (voice === u) { voice = null; revive(); } }; }
     speechSynthesis.speak(u);
   } catch {}
 }
 // Toca os trechos em sequência e corta o que estava tocando
-function play(...list) {
-  clearTimeout(whole);
+function play(...list) { clearTimeout(whole); start(list); }
+function start(list) { // o que ficou esperando o som voltar entra por aqui, sem cancelar a leitura automática
   if (!ctx) return;
   if (ctx.state !== 'running') { waiting = list; return; } // o navegador só libera som depois do toque
   playing.forEach(p => { try { p.stop(); } catch {} });
   playing = []; late = null;
-  if (IOS) { if (list.some(([f]) => !buf[f])) { late = {list, at: Date.now()}; return; } } // ainda carregando: fala assim que chegar
-  else try { speechSynthesis.cancel(); } catch {}
+  const clip = ([f, id]) => CLIPS[f]?.[id];
+  if (IOS && list.some(x => clip(x) && !buf[x[0]])) { late = {list, at: Date.now()}; return; } // ainda carregando: fala assim que chegar
+  try { if (!IOS || voice) speechSynthesis.cancel(); } catch {}
+  if (hushed && list.some(clip)) { hushed = false; waiting = list; revive(); return; }
   let t = ctx.currentTime;
   for (const [file, id] of list) {
     const c = CLIPS[file]?.[id];
@@ -216,7 +226,7 @@ function play(...list) {
 function unlock() {
   if (!ctx || ctx.state === 'running') return;
   try { loud(); } catch {}
-  ctx.resume().then(() => { const w = waiting; waiting = null; if (w) play(...w); }).catch(() => {});
+  ctx.resume().then(flush).catch(() => {});
 }
 const say = id => play([en ? 'en' : 'pt', id]);
 
@@ -294,11 +304,8 @@ function recorded(t) {
     if (CLIPS[f][t]) return [f, t];
   }
 }
-// Botão de ouvir: sem gravação, quem lê é a voz do próprio aparelho; no iPhone, a voz do jogo fala letra por letra
-function read() {
-  const t = typed.abc.join('').toUpperCase(), f = en ? 'en' : 'pt', r = recorded(t);
-  if (r) play(r); else if (IOS) play(...[...t.toLowerCase()].map(l => [f, l])); else play([f, t]);
-}
+// Botão de ouvir: sem gravação, quem lê é a voz do próprio aparelho
+function read() { const t = typed.abc.join('').toUpperCase(); play(recorded(t) || [en ? 'en' : 'pt', t]); }
 function name() {
   const w = word(openWord, openEn);
   $('name').textContent = w; $('name').lang = openEn ? 'en' : 'pt-BR'; $('big').style.setProperty('--w', wide(w));
