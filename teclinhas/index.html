@@ -27,7 +27,7 @@ button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer}
 button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
 
 nav{grid-area:tabs;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 52px;gap:8px}
-nav #lang{position:relative;z-index:3;background:var(--ink);color:#fff;border:3px solid #fff;font-size:18px}
+nav #lang{background:var(--ink);color:#fff;border:3px solid #fff;font-size:18px}
 nav button{height:56px;border-radius:18px;background:#f0b400;font-size:22px;display:grid;place-items:center}
 nav button[aria-pressed=true]{background:#fff}
 nav .dots{display:grid;grid-template-columns:16px 16px;gap:4px}
@@ -52,9 +52,18 @@ body.letters #text{font-size:min(100cqh,(100cqw - 32px)/var(--w,1),max((100cqw -
 .abc{grid-template-columns:repeat(5,minmax(0,1fr))}.abc .del{grid-column:span 4}
 .cores{grid-template-columns:repeat(3,minmax(0,1fr))}
 
-#big{position:fixed;inset:0;width:100%;height:100%;z-index:2;background:var(--c);color:var(--t,#fff);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;container-type:size;overflow:hidden}
-#pic{display:grid;place-items:center;width:min(62cqh,78cqw);aspect-ratio:1;border-radius:12%;background:#fff;animation:pop .3s ease-out}
+/* Figura aberta: tocar em qualquer lugar fecha (#shut cobre a tela); embaixo, ouvir de novo em português ou inglês */
+#big{position:fixed;inset:0;z-index:4;background:var(--c);color:var(--t,#fff);container-type:size;overflow:hidden;
+  --k:clamp(56px,min(16vh,22vw),112px);--foot:max(16px,env(safe-area-inset-bottom,0px))}
+#shut{position:absolute;inset:0;width:100%;height:100%;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2cqh;padding-bottom:calc(var(--k) + var(--foot))}
+#shut:focus-visible{outline-offset:-6px}
+#again{position:absolute;inset:auto 0 var(--foot);display:flex;justify-content:center;gap:16px;pointer-events:none}
+#again button{pointer-events:auto;height:var(--k);padding:0 calc(var(--k)*.24) 6px;display:flex;align-items:center;gap:calc(var(--k)*.14);
+  border-radius:calc(var(--k)*.28);background:#fff;color:var(--ink);font-size:calc(var(--k)*.42);box-shadow:inset 0 -6px 0 #0000002e,0 0 0 3px #0000002e}
+#again button.down{transform:translateY(3px);box-shadow:inset 0 4px 0 #0000002e,0 0 0 3px #0000002e}
+#again svg{height:calc(var(--k)*.46);width:auto;border-radius:6px}
+#pic{display:grid;place-items:center;width:min(44cqh,78cqw);aspect-ratio:1;border-radius:12%;background:#fff;animation:pop .3s ease-out}
 /* Bichinhos: rolagem normal para baixo; a última fileira aparece pela metade para mostrar que tem mais */
 #reel{grid-area:keys;display:grid;gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:27%;
   overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#c99500 transparent;
@@ -67,7 +76,7 @@ body.letters #text{font-size:min(100cqh,(100cqw - 32px)/var(--w,1),max((100cqw -
 nav .face{height:46px;width:46px;object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
 #pic{overflow:hidden}
 #pic img{width:94%;height:94%;object-fit:contain}
-#name{white-space:nowrap;font-size:min(24cqh,92cqw/var(--w));line-height:1.1}
+#name{white-space:nowrap;font-size:min(20cqh,92cqw/var(--w));line-height:1.1}
 
 @media(orientation:portrait) and (min-width:600px){#reel{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(orientation:landscape){
@@ -98,7 +107,13 @@ nav .face{height:46px;width:46px;object-fit:contain;mix-blend-mode:multiply;poin
 <section id="show" aria-label="O que foi digitado"><div id="text"></div><button id="case" aria-label="Trocar entre maiúsculas e minúsculas">Aa</button></section>
 <main id="keys"></main>
 <div id="reel" hidden></div>
-<button id="big" hidden><span id="pic"></span><span id="name"></span></button>
+<div id="big" hidden>
+  <button id="shut" aria-label="Fechar"><span id="pic"></span><span id="name"></span></button>
+  <div id="again">
+    <button data-say="pt" aria-label="Ouvir em português"><svg viewBox="0 0 28 20" aria-hidden="true"><path fill="#009b3a" d="M0 0h28v20H0z"/><path fill="#fedf00" d="m14 2 11 8-11 8L3 10z"/><circle cx="14" cy="10" r="4.6" fill="#002776"/></svg>PT</button>
+    <button data-say="en" aria-label="Listen in English"><svg viewBox="0 0 28 20" aria-hidden="true"><path fill="#fff" d="M0 0h28v20H0z"/><path stroke="#c8102e" stroke-width="2.86" d="M0 1.43h28M0 7.14h28M0 12.86h28M0 18.57h28"/><path fill="#012169" d="M0 0h13v11.43H0z"/><path stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="0 3" d="M2 3h10M3.5 5.7h7M2 8.4h10"/></svg>EN</button>
+  </div>
+</div>
 
 <script>
 {
@@ -133,9 +148,9 @@ const DEL = '<button class="del" data-del aria-label="Apagar" style="--c:#2b2140
 // Onde cada fala começa e quanto dura, em segundos, dentro de audio/pt.mp3, en.mp3 e sfx.mp3
 const CLIPS = /*CLIPS*/{"pt":{"0":[0.19,0.97],"1":[1.3,0.57],"10":[2.01,0.83],"11":[2.98,0.68],"12":[3.8,0.74],"13":[4.68,0.64],"14":[5.46,0.85],"15":[6.45,0.67],"16":[7.27,1.0],"17":[8.4,0.91],"18":[9.46,0.84],"19":[10.44,0.88],"2":[11.46,0.92],"20":[12.52,0.74],"21":[13.4,0.79],"22":[14.34,1.04],"23":[15.52,1.05],"24":[16.71,0.98],"25":[17.83,1.21],"26":[19.18,1.22],"27":[20.54,1.17],"28":[21.84,1.04],"29":[23.02,1.13],"3":[24.29,0.79],"30":[25.22,0.62],"31":[25.98,0.81],"32":[26.93,1.06],"33":[28.13,1.09],"34":[29.36,1.09],"35":[30.59,1.07],"36":[31.8,1.15],"37":[33.09,1.06],"38":[34.29,1.0],"39":[35.42,1.07],"4":[36.63,0.68],"40":[37.45,0.75],"41":[38.34,0.91],"42":[39.39,1.19],"43":[40.72,1.18],"44":[42.04,1.13],"45":[43.31,1.16],"46":[44.61,1.22],"47":[45.97,1.11],"48":[47.21,1.09],"49":[48.45,1.12],"5":[49.71,0.84],"50":[50.68,1.22],"51":[52.05,1.04],"52":[53.23,1.45],"53":[54.82,1.3],"54":[56.26,1.41],"55":[57.81,1.17],"56":[59.12,1.39],"57":[60.64,1.32],"58":[62.1,1.13],"59":[63.37,1.25],"6":[64.77,0.88],"60":[65.79,0.95],"61":[66.88,0.93],"62":[67.95,1.22],"63":[69.31,1.35],"64":[70.81,1.21],"65":[72.16,1.19],"66":[73.48,1.45],"67":[75.07,1.29],"68":[76.5,1.1],"69":[77.74,1.28],"7":[79.16,0.81],"70":[80.11,0.92],"71":[81.17,0.97],"72":[82.28,1.22],"73":[83.64,1.36],"74":[85.14,1.14],"75":[86.42,1.45],"76":[88.0,1.5],"77":[89.65,1.44],"78":[91.23,1.26],"79":[92.63,1.35],"8":[94.12,0.63],"80":[94.89,0.9],"81":[95.93,1.02],"82":[97.09,1.26],"83":[98.5,1.32],"84":[99.95,1.25],"85":[101.35,1.25],"86":[102.73,1.32],"87":[104.19,1.28],"88":[105.61,1.19],"89":[106.94,1.21],"9":[108.28,0.75],"90":[109.17,0.95],"91":[110.27,1.05],"92":[111.46,1.28],"93":[112.88,1.31],"94":[114.33,1.24],"95":[115.71,1.29],"96":[117.14,1.33],"97":[118.61,1.31],"98":[120.05,1.21],"99":[121.4,1.22],"a":[122.76,0.57],"alligator":[123.47,0.8],"ant":[124.41,0.9],"b":[125.46,0.62],"bear":[126.21,0.66],"bee":[127.01,0.83],"beige":[127.98,0.73],"black":[128.86,0.6],"blue":[129.59,0.72],"brown":[130.45,0.73],"burgundy":[131.32,0.71],"butterfly":[132.17,1.0],"c":[133.31,0.58],"cat":[134.03,0.96],"chick":[135.13,0.84],"cow":[136.11,0.79],"cricket":[137.04,0.69],"d":[137.88,0.55],"dog":[138.56,0.94],"dolphin":[139.64,0.94],"duck":[140.72,0.59],"e":[141.45,0.51],"elephant":[142.1,1.08],"f":[143.32,0.62],"fish":[144.08,0.67],"frog":[144.88,0.74],"g":[145.76,0.55],"giraffe":[146.45,0.8],"goat":[147.39,0.61],"gold":[148.14,0.99],"gray":[149.27,0.79],"green":[150.19,0.76],"h":[151.1,0.62],"hen":[151.85,0.94],"hippo":[152.93,1.0],"horse":[154.07,0.79],"i":[155.0,0.42],"j":[155.56,0.71],"k":[156.42,0.43],"l":[156.99,0.57],"ladybug":[157.7,0.87],"lilac":[158.71,0.95],"lime":[159.8,1.05],"lion":[160.99,0.82],"m":[161.95,0.58],"monkey":[162.67,0.84],"mouse":[163.65,0.65],"n":[164.44,0.59],"navy":[165.16,1.14],"o":[166.45,0.41],"orange":[167.0,0.91],"owl":[168.05,0.75],"p":[168.94,0.4],"parrot":[169.48,0.9],"peacock":[170.52,0.66],"penguin":[171.31,0.66],"pig":[172.11,0.59],"pink":[172.83,0.77],"purple":[173.74,0.69],"q":[174.57,0.43],"r":[175.15,0.57],"rabbit":[175.86,0.73],"red":[176.72,1.18],"rooster":[178.05,0.63],"s":[178.82,0.64],"salmon":[179.6,0.85],"shark":[180.58,0.79],"sheep":[181.51,0.77],"sky":[182.42,1.31],"snake":[183.87,0.61],"spider":[184.62,0.82],"t":[185.57,0.42],"tiger":[186.13,0.65],"turquoise":[186.91,0.95],"turtle":[188.01,0.83],"u":[188.97,0.39],"v":[189.51,0.51],"violet":[190.16,0.89],"w":[191.2,0.66],"whale":[192.0,1.05],"white":[193.19,0.73],"wolf":[194.07,0.97],"x":[195.17,0.76],"y":[196.07,0.74],"yellow":[196.95,0.91],"z":[198.01,0.5],"zebra":[198.65,0.71]},"en":{"0":[0.19,1.0],"1":[1.33,0.74],"10":[2.21,0.68],"11":[3.03,0.83],"12":[4.0,0.67],"13":[4.81,0.81],"14":[5.76,0.82],"15":[6.72,0.83],"16":[7.7,0.95],"17":[8.79,1.0],"18":[9.93,0.84],"19":[10.9,0.94],"2":[11.98,0.72],"20":[12.84,0.7],"21":[13.68,0.89],"22":[14.71,0.92],"23":[15.78,0.94],"24":[16.86,0.94],"25":[17.94,0.98],"26":[19.06,1.15],"27":[20.34,1.12],"28":[21.6,1.05],"29":[22.79,0.99],"3":[23.93,0.67],"30":[24.74,0.68],"31":[25.55,0.94],"32":[26.63,0.88],"33":[27.65,0.98],"34":[28.77,0.9],"35":[29.81,0.93],"36":[30.88,0.97],"37":[31.98,1.03],"38":[33.15,0.9],"39":[34.2,1.01],"4":[35.34,0.62],"40":[36.1,0.76],"41":[36.99,0.88],"42":[38.02,0.98],"43":[39.14,0.9],"44":[40.18,0.99],"45":[41.31,0.88],"46":[42.33,1.06],"47":[43.53,0.98],"48":[44.65,0.97],"49":[45.76,0.92],"5":[46.82,0.58],"50":[47.53,0.77],"51":[48.44,0.96],"52":[49.54,1.0],"53":[50.68,0.97],"54":[51.79,0.98],"55":[52.91,0.94],"56":[53.99,1.1],"57":[55.22,1.01],"58":[56.37,0.99],"59":[57.49,0.95],"6":[58.58,0.81],"60":[59.53,0.91],"61":[60.58,1.07],"62":[61.79,1.14],"63":[63.06,1.09],"64":[64.29,1.13],"65":[65.56,1.06],"66":[66.76,1.25],"67":[68.15,1.16],"68":[69.44,1.11],"69":[70.7,1.09],"7":[71.92,0.8],"70":[72.86,0.92],"71":[73.93,1.14],"72":[75.21,1.09],"73":[76.44,1.18],"74":[77.76,1.1],"75":[79.0,1.13],"76":[80.27,1.31],"77":[81.73,1.29],"78":[83.15,1.15],"79":[84.44,1.25],"8":[85.84,0.62],"80":[86.6,0.7],"81":[87.43,0.89],"82":[88.47,0.97],"83":[89.58,0.94],"84":[90.66,1.02],"85":[91.81,0.88],"86":[92.83,1.07],"87":[94.04,1.08],"88":[95.26,0.92],"89":[96.32,1.03],"9":[97.5,0.77],"90":[98.41,0.84],"91":[99.38,1.01],"92":[100.53,1.12],"93":[101.78,1.05],"94":[102.97,1.13],"95":[104.24,1.0],"96":[105.37,1.2],"97":[106.71,1.2],"98":[108.05,1.05],"99":[109.23,1.16],"a":[110.53,0.61],"alligator":[111.28,0.87],"ant":[112.29,0.63],"b":[113.06,0.6],"bear":[113.8,0.66],"bee":[114.6,0.6],"beige":[115.35,0.73],"black":[116.22,0.66],"blue":[117.02,0.71],"brown":[117.87,0.71],"burgundy":[118.72,0.85],"butterfly":[119.71,1.01],"c":[120.86,0.72],"cat":[121.72,0.74],"chick":[122.6,0.58],"cow":[123.33,0.77],"cricket":[124.24,0.67],"d":[125.05,0.64],"dog":[125.83,0.74],"dolphin":[126.71,0.8],"duck":[127.65,0.59],"e":[128.38,0.6],"elephant":[129.12,0.9],"f":[130.15,0.56],"fish":[130.85,0.71],"frog":[131.71,0.75],"g":[132.6,0.64],"giraffe":[133.38,0.75],"goat":[134.27,0.6],"gold":[135.01,0.73],"gray":[135.87,0.68],"green":[136.69,0.74],"h":[137.57,0.68],"hen":[138.39,0.66],"hippo":[139.19,0.71],"horse":[140.04,0.71],"i":[140.9,0.64],"j":[141.67,0.67],"k":[142.48,0.65],"l":[143.27,0.61],"ladybug":[144.02,0.97],"lilac":[145.13,0.86],"lime":[146.13,1.07],"lion":[147.34,0.93],"m":[148.41,0.63],"monkey":[149.18,0.83],"mouse":[150.15,0.81],"n":[151.1,0.62],"navy":[151.86,1.09],"o":[153.09,0.59],"orange":[153.82,0.9],"owl":[154.86,0.64],"p":[155.64,0.63],"parrot":[156.41,0.7],"peacock":[157.25,0.76],"penguin":[158.15,0.83],"pig":[159.12,0.62],"pink":[159.88,0.6],"purple":[160.62,0.74],"q":[161.5,0.68],"r":[162.31,0.6],"rabbit":[163.05,0.85],"red":[164.04,0.76],"rooster":[164.93,0.78],"s":[165.86,0.67],"salmon":[166.67,0.83],"shark":[167.64,0.86],"sheep":[168.64,0.64],"sky":[169.42,1.08],"snake":[170.65,0.88],"spider":[171.67,0.93],"t":[172.74,0.63],"tiger":[173.5,0.81],"turquoise":[174.45,0.97],"turtle":[175.56,0.67],"u":[176.36,0.68],"v":[177.18,0.68],"violet":[178.0,0.87],"w":[179.01,0.77],"whale":[179.91,0.9],"white":[180.95,0.68],"wolf":[181.77,0.62],"x":[182.53,0.69],"y":[183.36,0.69],"yellow":[184.18,0.89],"z":[185.21,0.66],"zebra":[186.01,0.85]},"sfx":{"cat":[0.19,1.44],"dog":[1.77,2.24],"duck":[4.15,2.04],"cow":[6.33,2.84],"frog":[9.31,1.56],"lion":[11.01,2.84],"pig":[13.99,2.04],"monkey":[16.17,2.84],"bear":[19.15,2.17],"bee":[21.47,2.04],"horse":[23.65,1.6],"sheep":[25.38,1.84],"rooster":[27.36,2.67],"chick":[30.18,1.8],"elephant":[32.12,1.34],"owl":[33.6,2.84],"snake":[36.58,2.04],"wolf":[38.76,3.44],"whale":[42.34,2.71],"penguin":[45.19,2.24],"cricket":[47.57,2.04],"hen":[49.75,2.22],"peacock":[52.11,2.31],"tiger":[54.56,2.74],"alligator":[57.44,3.04],"parrot":[60.62,2.24],"dolphin":[63.0,2.24],"goat":[65.38,1.94],"hippo":[67.46,2.84]}}/*END*/;
 
-let mode = 'num', upper = true, en = false, openedAt = 0, openWord = null, closedAt = 0, whole = 0;
+let mode = 'num', upper = true, en = false, openedAt = 0, openWord = null, openEn = false, shutting = 0, closedAt = -1e3, whole = 0;
 const typed = {num:[], abc:[]};
-const word = x => x[en ? 2 : 1];
+const word = (x, e = en) => x[e ? 2 : 1];
 const color = ch => PAL[(ch >= '0' && ch <= '9' ? +ch : ch.toUpperCase().charCodeAt(0) - 65) % PAL.length];
 // Largura real do texto, em relação ao tamanho da letra: o CSS usa isso para preencher o espaço sem cortar
 const pen = document.createElement('canvas').getContext('2d');
@@ -186,7 +201,6 @@ function unlock() {
   ctx.resume().then(() => { const w = waiting; waiting = null; if (w) play(...w); }).catch(() => {});
 }
 const say = id => play([en ? 'en' : 'pt', id]);
-const sayPet = i => play([en ? 'en' : 'pt', PETS[i][0]], ['sfx', PETS[i][0]]);
 
 // ---------- telas ----------
 function keys() {
@@ -225,7 +239,7 @@ function swap() {
   $('lang').textContent = en ? 'EN' : 'PT';
   $('lang').setAttribute('aria-label', en ? 'Switch language to Portuguese' : 'Trocar idioma para inglês');
   keys(); petWords();
-  if (!$('big').hidden) { name(); say(openWord[0]); }
+  if (!$('big').hidden) again(en);
 }
 
 // ---------- ações ----------
@@ -247,26 +261,36 @@ function erase() {
   sayWhole();
 }
 function name() {
-  const w = word(openWord);
-  $('name').textContent = w; $('big').style.setProperty('--w', wide(w));
+  const w = word(openWord, openEn);
+  $('name').textContent = w; $('name').lang = openEn ? 'en' : 'pt-BR'; $('big').style.setProperty('--w', wide(w));
+}
+// Fala a figura aberta no idioma pedido (bichinho: nome e depois o som) e recomeça a contagem para fechar sozinha
+function again(e) {
+  openEn = e; name();
+  const id = openWord[0], list = [[e ? 'en' : 'pt', id]];
+  if (PETS.includes(openWord)) list.push(['sfx', id]);
+  play(...list);
+  const secs = list.reduce((n, [file, id]) => n + (CLIPS[file]?.[id]?.[1] || 0), 0);
+  clearTimeout(shutting); shutting = setTimeout(hide, (secs + 5) * 1000); // 5 segundos depois de terminar de falar
 }
 // Mostra a figura grande no centro, com a palavra embaixo
 function show(x, pic, bg, fg) {
-  openWord = x; $('big').style.cssText = `--c:${bg};--t:${fg}`; $('pic').innerHTML = pic; name();
-  $('big').hidden = false; $('big').focus({preventScroll:true}); openedAt = Date.now();
+  openWord = x; $('big').style.cssText = `--c:${bg};--t:${fg}`; $('pic').innerHTML = pic;
+  $('big').hidden = false; $('shut').focus({preventScroll:true}); openedAt = performance.now(); again(en);
 }
-function openCor(i) { const c = CORES[i]; show(c, `<img src="colors/${c[0]}.jpg" alt="">`, c[3], c[4]); say(c[0]); }
-function openPet(i) { const p = PETS[i]; show(p, `<img src="pets/${p[0]}.jpg" alt="">`, PAL[i % 6], '#fff'); sayPet(i); }
-function close() { if (Date.now() - openedAt > 400) { $('big').hidden = true; closedAt = Date.now(); } } // ignora toque duplo
+function openCor(i) { const c = CORES[i]; show(c, `<img src="colors/${c[0]}.jpg" alt="">`, c[3], c[4]); }
+function openPet(i) { const p = PETS[i]; show(p, `<img src="pets/${p[0]}.jpg" alt="">`, PAL[i % 6], '#fff'); }
+function hide() { clearTimeout(shutting); if (!$('big').hidden) { $('big').hidden = true; closedAt = performance.now(); } }
 function act(b) {
   const d = b.dataset;
-  if (b.id === 'big') close();
+  if (b.id === 'shut' || d.say) { if (performance.now() - openedAt > 400) d.say ? again(d.say === 'en') : hide(); } // ignora toque duplo
   else if (b.id === 'lang') swap();
   else if (d.tab) go(d.tab);
   else if (b.id === 'case') { upper = !upper; keys(); }
   else if (d.ch) type(d.ch);
   else if ('del' in d) erase();
-  else if (d.pet) { if (Date.now() - closedAt > 500) openPet(+d.pet); } // o toque que fecha não abre outro
+  else if (performance.now() - closedAt < 500) return; // o toque que fecha não abre outro
+  else if (d.pet) openPet(+d.pet);
   else if (d.cor) openCor(+d.cor);
 }
 
@@ -290,9 +314,9 @@ addEventListener('click', e => {
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   const digit = /^[0-9]$/.test(e.key), letter = /^[a-z]$/i.test(e.key);
-  if (e.key === 'Escape') $('big').hidden = true;
+  if (e.key === 'Escape') hide();
   else if (digit || letter) {
-    $('big').hidden = true;
+    hide();
     const m = digit ? 'num' : 'abc';
     if (mode !== m) go(m);
     type(digit ? e.key : upper ? e.key.toUpperCase() : e.key.toLowerCase());
